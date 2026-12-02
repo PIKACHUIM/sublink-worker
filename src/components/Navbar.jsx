@@ -2,6 +2,7 @@
 /** @jsxImportSource hono/jsx */
 import { APP_NAME, APP_VERSION, GITHUB_REPO, DOCS_URL } from '../constants.js';
 import { createTranslator } from '../i18n/index.js';
+import { LanguageSwitcher } from './LanguageSwitcher.jsx';
 
 const linkClass = (active, display) =>
     [
@@ -71,6 +72,7 @@ export const Navbar = ({ current, lang } = {}) => {
                             <i class="fas fa-user-shield"></i>
                             <span class="hidden md:inline">{t('navAdmin')}</span>
                         </a>
+                        <LanguageSwitcher lang={lang} />
                         <button
                             class="p-2 rounded-lg text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800 transition-colors"
                             x-on:click="toggleDarkMode()"

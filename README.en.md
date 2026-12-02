@@ -13,15 +13,34 @@
     <img src="https://img.shields.io/badge/Docker-supported-2496ED?logo=docker&logoColor=white" alt="Docker" />
   </p>
 
-  <p>
-    <a href="https://deploy.workers.cloudflare.com/?url=https://github.com/PIKACHUIM/sublink-worker">
-      <img src="https://deploy.workers.cloudflare.com/button" alt="Deploy to Cloudflare Workers" style="height: 32px;" />
-    </a>
-  </p>
+  <table>
+    <tr>
+      <td align="center" width="34%">
+        <a href="https://deploy.workers.cloudflare.com/?url=https://github.com/PIKACHUIM/sublink-worker">
+          <img src="https://deploy.workers.cloudflare.com/button" alt="Deploy to Cloudflare Workers" height="32" />
+        </a>
+        <br /><sub>Cloudflare Workers · KV provisioned</sub>
+      </td>
+      <td align="center" width="33%">
+        <a href="https://edgeone.ai/pages/new?repository-url=https%3A%2F%2Fgithub.com%2FPIKACHUIM%2Fsublink-worker&project-name=sublink-worker">
+          <img src="https://img.shields.io/badge/Deploy-EdgeOne%20Makers-0052D9?style=for-the-badge" alt="Deploy to EdgeOne Makers" height="32" />
+        </a>
+        <br /><sub>Tencent EdgeOne · KV / Blob</sub>
+      </td>
+      <td align="center" width="33%">
+        <a href="https://esa.console.aliyun.com/">
+          <img src="https://img.shields.io/badge/Deploy-Alibaba%20Cloud%20ESA-FF6A00?style=for-the-badge" alt="Deploy to Alibaba Cloud ESA" height="32" />
+        </a>
+        <br /><sub>Alibaba Cloud ESA · EdgeKV</sub>
+      </td>
+    </tr>
+  </table>
 
   <p>
     <a href="./README.md">简体中文</a> ·
-    <b>English</b>
+    <b>English</b> ·
+    <a href="./README.fa.md">فارسی</a> ·
+    <a href="./README.ru.md">Русский</a>
   </p>
 
   <p>
@@ -77,7 +96,17 @@ This is a fork of [7Sageer/sublink-worker](https://github.com/7Sageer/sublink-wo
 
 ## One-click deploy
 
-Click **Deploy to Cloudflare Workers** above and Cloudflare clones this repository, creates the Worker and provisions a KV namespace (`wrangler.toml` intentionally omits the KV id so the deploy flow can allocate one).
+The row above links to all three platforms:
+
+| Platform | Entry | Configure during deploy |
+| --- | --- | --- |
+| **Cloudflare Workers** | Official Deploy button | KV is provisioned; set admin secrets after deploy |
+| **Tencent EdgeOne Makers** | EdgeOne Deploy button | Bind `SUBLINK_KV` and set `STORAGE_BACKEND=kv` (or `edgeone-blob`) |
+| **Alibaba Cloud ESA** | ESA button opens the console (no URL-based deploy) | Build with `npm run build:esa`; create an EdgeKV namespace and set `SUBLINK_KV_NAMESPACE` |
+
+### Cloudflare Workers
+
+The button clones this repository and provisions a Worker and KV namespace (`wrangler.toml` intentionally omits the KV id so the deploy flow can allocate one).
 
 Admin credentials are required after deployment; without them `/admin` returns "未配置管理员账号". Add them in Cloudflare Dashboard → Workers → your Worker → Settings → Variables and Secrets, or through the CLI:
 
@@ -91,6 +120,12 @@ npx wrangler secret put SESSION_SECRET
 - Panel: `https://<worker-name>.<your-subdomain>.workers.dev/admin`
 - Cron: `[triggers]` in `wrangler.toml` starts automatically after deploy (checks due sources every 15 minutes).
 - The minimum source refresh interval is 5 minutes; actual refresh granularity follows the Cron schedule.
+
+### Tencent EdgeOne / Alibaba Cloud ESA
+
+- **EdgeOne**: the button opens EdgeOne Makers with this repository prefilled; after creation bind KV (or Blob), set `STORAGE_BACKEND`, then add `ADMIN_USERNAME` / `ADMIN_PASSWORD`.
+- **ESA**: the button opens the console; import the repository with the build settings in [Other deployment targets](#other-deployment-targets). An EdgeKV namespace and `SUBLINK_KV_NAMESPACE` are required.
+- Neither platform has a built-in source scheduler; call `POST /admin/api/sources/refresh-all` from a platform cron or an external scheduler.
 
 <details>
 <summary><strong>GitHub Actions deployment</strong> (click to expand)</summary>

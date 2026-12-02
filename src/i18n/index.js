@@ -168,7 +168,8 @@ export const translations = {
     newVersionAvailable: '发现新版本',
     viewRelease: '查看更新',
     updateGuide: '更新指南',
-    later: '稍后'
+    later: '稍后',
+    alpineLoadFailed: '页面交互脚本加载失败，交互功能不可用，请刷新或检查网络。'
   },
   'en-US': {
     navOverview: 'OVERVIEW',
@@ -334,7 +335,8 @@ export const translations = {
     newVersionAvailable: 'New Version Available',
     viewRelease: 'View Release',
     updateGuide: 'Update Guide',
-    later: 'Later'
+    later: 'Later',
+    alpineLoadFailed: 'Interactive scripts failed to load. Reload the page or check your network.'
   },
   'fa': {
     navOverview: 'نمای کلی',
@@ -494,7 +496,8 @@ export const translations = {
     newVersionAvailable: 'نسخه جدید موجود است',
     viewRelease: 'مشاهده انتشار',
     updateGuide: 'راهنمای به‌روزرسانی',
-    later: 'بعداً'
+    later: 'بعداً',
+    alpineLoadFailed: 'اسکریپت‌های تعاملی بارگذاری نشدند. صفحه را بازخوانی کنید یا اتصال شبکه را بررسی کنید.'
   },
   'ru': {
     navOverview: 'ОБЗОР',
@@ -654,9 +657,19 @@ export const translations = {
     newVersionAvailable: 'Доступна новая версия',
     viewRelease: 'Посмотреть релиз',
     updateGuide: 'Руководство по обновлению',
-    later: 'Позже'
+    later: 'Позже',
+    alpineLoadFailed: 'Не удалось загрузить интерактивные скрипты. Обновите страницу или проверьте сеть.'
   }
 };
+
+export const LANGUAGE_COOKIE = 'sublink_lang';
+
+export const SUPPORTED_LANGUAGES = [
+  { code: 'zh-CN', nativeName: '简体中文', short: '中' },
+  { code: 'en-US', nativeName: 'English', short: 'EN' },
+  { code: 'fa', nativeName: 'فارسی', short: 'FA' },
+  { code: 'ru', nativeName: 'Русский', short: 'RU' }
+];
 
 export function resolveLanguage(lang) {
   if (translations[lang]) {

@@ -12,7 +12,7 @@ import { getLandingCopy } from '../i18n/landing.js';
 import { SingboxConfigBuilder } from '../builders/SingboxConfigBuilder.js';
 import { ClashConfigBuilder } from '../builders/ClashConfigBuilder.js';
 import { SurgeConfigBuilder } from '../builders/SurgeConfigBuilder.js';
-import { createTranslator, resolveLanguage } from '../i18n/index.js';
+import { createTranslator, resolveLanguage, LANGUAGE_COOKIE } from '../i18n/index.js';
 import { encodeBase64, tryDecodeSubscriptionLines } from '../utils.js';
 import { APP_NAME, APP_SUBTITLE } from '../constants.js';
 import { ShortLinkService } from '../services/shortLinkService.js';
@@ -35,11 +35,17 @@ export function createApp(bindings = {}) {
     const handleSubhubRequest = createSubhubHandler(runtime);
 
     app.use('*', async (c, next) => {
+        const queryLang = c.req.query('lang');
+        const cookieLang = readCookieValue(getRequestHeader(c.req, 'Cookie'), LANGUAGE_COOKIE);
         const acceptLanguage = getRequestHeader(c.req, 'Accept-Language');
-        const lang = c.req.query('lang') || acceptLanguage?.split(',')[0] || 'zh-CN';
+        // Query wins over the remembered choice, which wins over the browser.
+        const lang = resolveLanguage(queryLang || cookieLang || acceptLanguage?.split(',')[0] || 'zh-CN');
         c.set('lang', lang);
         c.set('t', createTranslator(lang));
         await next();
+        if (queryLang) {
+            c.header('Set-Cookie', `${LANGUAGE_COOKIE}=${lang}; Path=/; Max-Age=31536000; SameSite=Lax`);
+        }
     });
 
     app.get('/', (c) => {
@@ -556,8 +562,16 @@ function resolveSingboxConfigVersion(requestedVersion, userAgent) {
     return '1.12';
 }
 
-function getRequestHeader(request, name) {
-    if (!request || !name) {
+function readCookieValue(cookieHeader, name) {
+    if (!cookieHeader) return null;
+    const match = cookieHeader
+        .split(';')
+        .map((part) => part.trim())
+        .find((part) => part.startsWith(`${name}=`));
+    return match ? match.slice(name.length + 1) : null;
+}
+
+function getRequestHeader(request, name) {    if (!request || !name) {
         return undefined;
     }
 

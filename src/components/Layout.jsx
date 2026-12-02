@@ -1,12 +1,15 @@
 import { html } from 'hono/html'
 import { APP_KEYWORDS } from '../constants.js';
+import { createTranslator } from '../i18n/index.js';
 
 export const Layout = (props) => {
   const { title, description, keywords, lang = 'en', children } = props
   const metaDescription = description || 'Convert and optimize your subscription links easily'
+  const dir = lang === 'fa' ? 'rtl' : 'ltr'
+  const t = createTranslator(lang)
   return html`
     <!DOCTYPE html>
-    <html lang="${lang}" x-data="appData()">
+    <html lang="${lang}" dir="${dir}" x-data="appData()">
       <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -30,7 +33,7 @@ export const Layout = (props) => {
               console.error('Failed to initialize Alpine.js. Interactive features are disabled.');
               const warning = document.createElement('div');
               warning.className = 'fixed bottom-4 right-4 bg-red-50 text-red-600 border border-red-200 px-4 py-2 rounded-lg shadow';
-              warning.textContent = '加载 Alpine.js 失败，页面交互功能不可用，请刷新或检查网络。';
+              warning.textContent = ${JSON.stringify(t('alpineLoadFailed'))};
               document.body.appendChild(warning);
             }
           });
@@ -212,7 +215,7 @@ export const Layout = (props) => {
 
           // i18n helper for update checker
           function getUpdateI18n(key) {
-            const lang = navigator.language || 'en-US';
+            const lang = ${JSON.stringify(lang)} || navigator.language || 'en-US';
             const translations = {
               'zh-CN': {
                 newVersionAvailable: '发现新版本',

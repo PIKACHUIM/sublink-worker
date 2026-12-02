@@ -13,15 +13,34 @@
     <img src="https://img.shields.io/badge/Docker-supported-2496ED?logo=docker&logoColor=white" alt="Docker" />
   </p>
 
-  <p>
-    <a href="https://deploy.workers.cloudflare.com/?url=https://github.com/PIKACHUIM/sublink-worker">
-      <img src="https://deploy.workers.cloudflare.com/button" alt="Deploy to Cloudflare Workers" style="height: 32px;" />
-    </a>
-  </p>
+  <table>
+    <tr>
+      <td align="center" width="34%">
+        <a href="https://deploy.workers.cloudflare.com/?url=https://github.com/PIKACHUIM/sublink-worker">
+          <img src="https://deploy.workers.cloudflare.com/button" alt="Deploy to Cloudflare Workers" height="32" />
+        </a>
+        <br /><sub>Cloudflare Workers · KV 自动创建</sub>
+      </td>
+      <td align="center" width="33%">
+        <a href="https://edgeone.ai/pages/new?repository-url=https%3A%2F%2Fgithub.com%2FPIKACHUIM%2Fsublink-worker&project-name=sublink-worker">
+          <img src="https://img.shields.io/badge/Deploy-EdgeOne%20Makers-0052D9?style=for-the-badge" alt="Deploy to EdgeOne Makers" height="32" />
+        </a>
+        <br /><sub>腾讯 EdgeOne · KV / Blob</sub>
+      </td>
+      <td align="center" width="33%">
+        <a href="https://esa.console.aliyun.com/">
+          <img src="https://img.shields.io/badge/Deploy-Alibaba%20Cloud%20ESA-FF6A00?style=for-the-badge" alt="Deploy to Alibaba Cloud ESA" height="32" />
+        </a>
+        <br /><sub>阿里云 ESA · EdgeKV</sub>
+      </td>
+    </tr>
+  </table>
 
   <p>
     <b>简体中文</b> ·
-    <a href="./README.en.md">English</a>
+    <a href="./README.en.md">English</a> ·
+    <a href="./README.fa.md">فارسی</a> ·
+    <a href="./README.ru.md">Русский</a>
   </p>
 
   <p>
@@ -77,7 +96,17 @@ Sublink Worker 是一个可自托管的订阅处理器：把散落在不同机�
 
 ## 一键部署
 
-点击上方 **Deploy to Cloudflare Workers** 按钮，Cloudflare 会克隆本仓库并自动创建 Worker 与 KV 命名空间（`wrangler.toml` 故意不写 KV id，交由部署流程分配）。
+上方一行提供三个平台的入口：
+
+| 平台 | 入口 | 部署时需配置 |
+| --- | --- | --- |
+| **Cloudflare Workers** | 官方 Deploy 按钮 | KV 自动创建；部署后设置管理员 Secrets |
+| **腾讯 EdgeOne Makers** | EdgeOne Deploy 按钮 | 绑定 `SUBLINK_KV` 并设置 `STORAGE_BACKEND=kv`（或 `edgeone-blob`） |
+| **阿里云 ESA** | ESA 按钮打开控制台（ESA 暂无 URL 部署接口） | 构建命令 `npm run build:esa`，EdgeKV 命名空间与 `SUBLINK_KV_NAMESPACE` |
+
+### Cloudflare Workers
+
+按钮会克隆本仓库并自动创建 Worker 与 KV 命名空间（`wrangler.toml` 故意不写 KV id，交由部署流程分配）。
 
 部署完成后必须设置管理员凭据，否则 `/admin` 会返回「未配置管理员账号」。可以在 Cloudflare Dashboard → Workers → 你的 Worker → Settings → Variables and Secrets 添加，或使用 CLI：
 
@@ -91,6 +120,12 @@ npx wrangler secret put SESSION_SECRET
 - 面板地址：`https://<worker-name>.<your-subdomain>.workers.dev/admin`
 - 定时任务：`wrangler.toml` 中的 `[triggers]` 会在部署后自动生效（每 15 分钟检查到期订阅源）。
 - 订阅源刷新间隔最小 5 分钟；实际触发粒度取决于 Cron 间隔。
+
+### 腾讯 EdgeOne / 阿里云 ESA
+
+- **EdgeOne**：按钮会打开 EdgeOne Makers 新建项目页并预填仓库地址；创建后绑定 KV（或 Blob）并设置 `STORAGE_BACKEND`，然后添加 `ADMIN_USERNAME` / `ADMIN_PASSWORD` 环境变量。
+- **ESA**：按钮打开控制台，按[其他平台部署](#其他平台部署)中的构建配置导入仓库；需要 EdgeKV 命名空间与 `SUBLINK_KV_NAMESPACE`。
+- 两者都没有内置的订阅源定时器；可用平台定时任务或外部 Cron 调用 `POST /admin/api/sources/refresh-all`。
 
 <details>
 <summary><strong>GitHub Actions 自动部署</strong>（点击展开）</summary>
