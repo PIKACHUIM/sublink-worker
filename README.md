@@ -6,53 +6,27 @@
 
   <p><b>A lightweight subscription converter and manager for proxy protocols, deployable on Cloudflare Workers, Tencent EdgeOne, Aliyun ESA, Vercel, Node.js, or Docker.</b></p>
 
-  <a href="https://trendshift.io/repositories/12291" target="_blank">
-    <img src="https://trendshift.io/api/badge/repositories/12291" alt="7Sageer%2Fsublink-worker | Trendshift" width="250" height="55"/>
-  </a>
-
   <br>
 
-  <h3>Deploy in one click</h3>
-  <p>
-    <a href="https://deploy.workers.cloudflare.com/?url=https%3A%2F%2Fgithub.com%2F7Sageer%2Fsublink-worker">
-      <img src="https://img.shields.io/badge/Deploy-Cloudflare%20Workers-F38020?style=for-the-badge&amp;logo=cloudflare&amp;logoColor=white" alt="Deploy to Cloudflare Workers"/>
-    </a>
-    <a href="https://edgeone.ai/pages/new?repository-url=https%3A%2F%2Fgithub.com%2F7Sageer%2Fsublink-worker&amp;project-name=sublink-worker">
-      <img src="https://img.shields.io/badge/Deploy-EdgeOne%20Makers-0052D9?style=for-the-badge&amp;logoColor=white" alt="Deploy to EdgeOne Makers"/>
-    </a>
-    <a href="https://esa.console.aliyun.com/">
-      <img src="https://img.shields.io/badge/Deploy-Alibaba%20Cloud%20ESA-FF6A00?style=for-the-badge&amp;logo=alibabacloud&amp;logoColor=white" alt="Deploy to Alibaba Cloud ESA"/>
-    </a>
-    <a href="https://vercel.com/new/clone?repository-url=https://github.com/7Sageer/sublink-worker&amp;env=KV_REST_API_URL,KV_REST_API_TOKEN&amp;envDescription=Vercel%20KV%20credentials%20for%20data%20storage&amp;envLink=https://vercel.com/docs/storage/vercel-kv">
-      <img src="https://img.shields.io/badge/Deploy-Vercel-000000?style=for-the-badge&amp;logo=vercel&amp;logoColor=white" alt="Deploy to Vercel"/>
-    </a>
-  </p>
-  <p><sub>ESA opens the console; first-time setup requires GitHub authorization and repository import.</sub></p>
-
-  <h3>📚 Documentation</h3>
-  <p>
-    <a href="https://app.sublink.works"><b>⚡ Live Demo</b></a> ·
-    <a href="https://sublink.works/en/"><b>English Docs</b></a> ·
-    <a href="https://sublink.works"><b>中文文档</b></a>
-  </p>
-  <p>
-    <a href="https://sublink.works/guide/quick-start/">Quick Start</a> ·
-    <a href="https://sublink.works/api/">API Reference</a> ·
-    <a href="https://sublink.works/guide/faq/">FAQ</a>
-  </p>
+<p style="display: flex; align-items: center; gap: 10px;">
+  <a href="https://deploy.workers.cloudflare.com/?url=https://github.com/7Sageer/sublink-worker">
+    <img src="https://deploy.workers.cloudflare.com/button" alt="Deploy to Cloudflare Workers" style="height: 32px;"/>
+  </a>
+  <a href="https://vercel.com/new/clone?repository-url=https://github.com/7Sageer/sublink-worker&env=KV_REST_API_URL,KV_REST_API_TOKEN&envDescription=Vercel%20KV%20credentials%20for%20data%20storage&envLink=https://vercel.com/docs/storage/vercel-kv">
+    <img src="https://vercel.com/button" alt="Deploy to Vercel" style="height: 32px;"/>
+  </a>
+</p>
 </div>
 
 ## 🚀 Quick Start
 
 ### One-Click Deployment
-- Cloudflare and EdgeOne open deployment flows with this repository preselected.
-- For ESA, open the console, then choose **Edge Computing and AI → Functions and Pages → Create → Import from GitHub Repo**. See the setup below.
-- Review the [Quick Start](https://sublink.works/guide/quick-start/) for provider-specific configuration.
+- Choose a "deploy" button above to click.
 
 ### Alternative Runtimes
 - **Node.js**: `npm run build:node && node dist/node-server.cjs`
 - **Vercel**: `vercel deploy` (configure KV in project settings)
-- **Docker**: `docker pull ghcr.io/7sageer/sublink-worker:latest`
+- **Docker**: `docker build -t sublink-worker .`
 - **Docker Compose**: `docker compose up -d` (includes Redis)
 
 ## Subscription Admin Panel
@@ -187,15 +161,3 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ## ⚠️ Disclaimer
 
 This project is for learning and exchange purposes only. Please do not use it for illegal purposes. All consequences resulting from the use of this project are solely the responsibility of the user and are not related to the developer.
-
-## ⭐ Star History
-
-Thanks to everyone who has starred this project! 🌟
-
-<a href="https://star-history.com/#7Sageer/sublink-worker&Date">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=7Sageer/sublink-worker&type=Date&theme=dark" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=7Sageer/sublink-worker&type=Date" />
-   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=7Sageer/sublink-worker&type=Date" />
- </picture>
-</a>
