@@ -1,4 +1,4 @@
-import { html } from 'hono/html'
+import { html, raw } from 'hono/html'
 import { APP_KEYWORDS } from '../constants.js';
 import { createTranslator } from '../i18n/index.js';
 
@@ -19,7 +19,7 @@ export const Layout = (props) => {
         <link rel="icon" type="image/x-icon" href="/favicon.ico" />
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Archivo:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
         <script src="https://cdn.tailwindcss.com"></script>
         <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
         <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
@@ -33,7 +33,7 @@ export const Layout = (props) => {
               console.error('Failed to initialize Alpine.js. Interactive features are disabled.');
               const warning = document.createElement('div');
               warning.className = 'fixed bottom-4 right-4 bg-red-50 text-red-600 border border-red-200 px-4 py-2 rounded-lg shadow';
-              warning.textContent = ${JSON.stringify(t('alpineLoadFailed'))};
+              warning.textContent = ${raw(JSON.stringify(t('alpineLoadFailed')))};
               document.body.appendChild(warning);
             }
           });
@@ -215,7 +215,7 @@ export const Layout = (props) => {
 
           // i18n helper for update checker
           function getUpdateI18n(key) {
-            const lang = ${JSON.stringify(lang)} || navigator.language || 'en-US';
+            const lang = document.documentElement.lang || navigator.language || 'en-US';
             const translations = {
               'zh-CN': {
                 newVersionAvailable: '发现新版本',

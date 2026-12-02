@@ -26,7 +26,7 @@ describe('Worker', () => {
     it('renders the landing page on root path instead of the converter form', async () => {
         const res = await app.request('http://example.com/');
         const text = await res.text();
-        expect(text).toContain('01 / PIPELINE');
+        expect(text).toContain('page-spec');
         expect(text).toContain('href="/app"');
         expect(text).not.toContain('x-data="formData()"');
     });

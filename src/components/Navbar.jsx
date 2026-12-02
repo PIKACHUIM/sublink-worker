@@ -7,7 +7,7 @@ import { LanguageSwitcher } from './LanguageSwitcher.jsx';
 const linkClass = (active, display) =>
     [
         display,
-        'px-3 py-2 rounded-full font-mono text-[10px] tracking-[0.14em] uppercase transition-colors min-h-[36px] items-center',
+        'px-3 py-2 rounded-full font-mono text-[10px] tracking-[0.14em] uppercase transition-colors min-h-[36px] items-center whitespace-nowrap',
         active
             ? 'text-primary-600 dark:text-primary-400 bg-primary-50 dark:bg-primary-900/20'
             : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-800'
@@ -50,7 +50,7 @@ export const Navbar = ({ current, lang } = {}) => {
                             href={DOCS_URL}
                             target="_blank"
                             rel="noopener noreferrer"
-                            class="px-2 md:px-3 py-2 text-gray-700 dark:text-gray-300 text-sm font-medium rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors flex items-center gap-2"
+                            class="px-2 md:px-3 py-2 text-gray-700 dark:text-gray-300 text-sm font-medium rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors flex items-center gap-2 whitespace-nowrap"
                         >
                             <i class="fas fa-book"></i>
                             <span class="hidden md:inline">{t('navDocs')}</span>
@@ -59,14 +59,14 @@ export const Navbar = ({ current, lang } = {}) => {
                             href={GITHUB_REPO}
                             target="_blank"
                             rel="noopener noreferrer"
-                            class="px-2 md:px-3 py-2 text-gray-700 dark:text-gray-300 rounded-full text-sm hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors flex items-center gap-2 font-medium"
+                            class="px-2 md:px-3 py-2 text-gray-700 dark:text-gray-300 rounded-full text-sm hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors flex items-center gap-2 font-medium whitespace-nowrap"
                         >
                             <i class="fab fa-github"></i>
                             <span class="hidden md:inline">GitHub</span>
                         </a>
                         <a
                             href="/admin"
-                            class="px-2 md:px-3 py-2 text-primary-600 dark:text-primary-400 bg-primary-50 dark:bg-primary-900/20 rounded-full text-sm hover:bg-primary-100 dark:hover:bg-primary-900/40 transition-colors flex items-center gap-2 font-medium"
+                            class="px-2 md:px-3 py-2 text-primary-600 dark:text-primary-400 bg-primary-50 dark:bg-primary-900/20 rounded-full text-sm hover:bg-primary-100 dark:hover:bg-primary-900/40 transition-colors flex items-center gap-2 font-medium whitespace-nowrap"
                             aria-label="Subscription admin panel"
                         >
                             <i class="fas fa-user-shield"></i>

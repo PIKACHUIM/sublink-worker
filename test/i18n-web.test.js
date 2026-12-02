@@ -18,6 +18,9 @@ describe('web language support', () => {
 
         expect(html).toContain('<html lang="zh-CN"');
         expect(html).toContain('概览');
+        // Inline scripts must not contain HTML-escaped quotes, or Alpine dies.
+        expect(html).toContain('warning.textContent = "页面交互脚本加载失败');
+        expect(html).toContain('document.documentElement.lang');
     });
 
     it('renders English from the lang query and remembers it in a cookie', async () => {

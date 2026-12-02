@@ -21,7 +21,7 @@ export const LanguageSwitcher = ({ lang } = {}) => {
     return (
         <details class="relative">
             <summary
-                class="flex cursor-pointer list-none items-center gap-2 rounded-full px-2 py-2 text-sm text-gray-700 transition-colors hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800 md:px-3"
+                class="flex cursor-pointer list-none items-center gap-2 whitespace-nowrap rounded-full px-2 py-2 text-sm text-gray-700 transition-colors hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800 md:px-3"
                 aria-label={`Language: ${currentItem.nativeName}`}
             >
                 <i class="fas fa-language"></i>
