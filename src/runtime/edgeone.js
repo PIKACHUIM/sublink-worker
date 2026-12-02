@@ -32,6 +32,11 @@ export async function createEdgeOneRuntime(env = {}, options = {}) {
         config: {
             configTtlSeconds: parseNumber(env.CONFIG_TTL_SECONDS),
             shortLinkTtlSeconds: parseNumber(env.SHORT_LINK_TTL_SECONDS) || null
+        },
+        admin: {
+            username: env.ADMIN_USERNAME,
+            password: env.ADMIN_PASSWORD,
+            path: env.ADMIN_PATH
         }
     };
 }

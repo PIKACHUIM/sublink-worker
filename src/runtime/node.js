@@ -12,6 +12,11 @@ export function createNodeRuntime(env = process.env) {
         config: {
             configTtlSeconds: parseNumber(env.CONFIG_TTL_SECONDS) ?? undefined,
             shortLinkTtlSeconds: parseNumber(env.SHORT_LINK_TTL_SECONDS) || null
+        },
+        admin: {
+            username: env.ADMIN_USERNAME,
+            password: env.ADMIN_PASSWORD,
+            path: env.ADMIN_PATH
         }
     };
 }

@@ -84,6 +84,10 @@ function decodeContent(text) {
     return urlDecodedText;
 }
 
+// Shared with the subscription-source importer so incoming payloads are decoded
+// and detected exactly like the converter's own HTTP subscription input.
+export { decodeContent as decodeSubscriptionContent };
+
 /**
  * Detect the format of subscription content
  * @param {string} content - Decoded subscription content

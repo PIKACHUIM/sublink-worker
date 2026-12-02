@@ -10,6 +10,12 @@ services:
       REDIS_KEY_PREFIX: sublink
       # Set to 0 to keep stored configs without automatic expiration.
       CONFIG_TTL_SECONDS: 2592000
+      # Required for /admin; set these in .env or the shell before `docker compose up`.
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      SESSION_SECRET: ${SESSION_SECRET:-}
+      # Interval timer for imported subscription sources (minutes between checks).
+      SOURCE_CRON_TICK_SECONDS: ${SOURCE_CRON_TICK_SECONDS:-300}
     depends_on:
       - redis
   redis:

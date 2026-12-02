@@ -12,6 +12,11 @@ export function createVercelRuntime(env = process.env) {
         config: {
             configTtlSeconds: undefined,
             shortLinkTtlSeconds: null
+        },
+        admin: {
+            username: env.ADMIN_USERNAME,
+            password: env.ADMIN_PASSWORD,
+            path: env.ADMIN_PATH
         }
     };
 }

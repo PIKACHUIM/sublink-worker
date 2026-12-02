@@ -21,6 +21,7 @@
  * @property {AssetFetcher | null} [assetFetcher]
  * @property {Console} [logger]
  * @property {RuntimeConfig} [config]
+ * @property {{ username?: string, password?: string, path?: string }} [admin]
  */
 
 const DEFAULTS = {
@@ -41,6 +42,13 @@ export function normalizeRuntime(runtime = {}) {
         config: {
             configTtlSeconds: runtime.config?.configTtlSeconds ?? DEFAULTS.configTtlSeconds,
             shortLinkTtlSeconds: runtime.config?.shortLinkTtlSeconds ?? null
+        },
+        // Non-Workers runtimes have no request-level env, so admin credentials
+        // must travel with the runtime or the panel can never authenticate.
+        admin: {
+            username: runtime.admin?.username || '',
+            password: runtime.admin?.password || '',
+            path: runtime.admin?.path || 'admin'
         }
     };
 }

@@ -1374,6 +1374,154 @@ export function renderAdminPanel({ adminPath, converterBackendsJson }) {
         padding-bottom: 0.25rem;
       }
     }
+
+    /* 导入订阅源 */
+    .source-panel {
+      margin-bottom: 1.5rem;
+    }
+
+    .source-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .source-title {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .source-sub {
+      margin-top: 0.25rem;
+      color: var(--text-dim);
+      font-size: 0.7rem;
+      font-family: var(--font-code);
+    }
+
+    .source-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .source-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 0.875rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .source-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .source-name {
+      font-size: 0.85rem;
+      font-weight: 600;
+      word-break: break-all;
+    }
+
+    .source-url {
+      font-family: var(--font-code);
+      font-size: 0.68rem;
+      color: var(--text-dim);
+      word-break: break-all;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .source-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      font-size: 0.68rem;
+      color: var(--text-sub);
+      font-family: var(--font-code);
+    }
+
+    .source-status-error {
+      color: var(--danger);
+    }
+
+    .source-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.375rem;
+      margin-top: auto;
+    }
+
+    .source-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0 0.375rem;
+      border-radius: 999px;
+      background: rgba(99, 102, 241, 0.18);
+      color: var(--primary-light);
+      font-size: 0.62rem;
+      font-family: var(--font-code);
+      white-space: nowrap;
+    }
+
+    .bind-source-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 0;
+      border-bottom: 1px dashed var(--border-color);
+      flex-wrap: wrap;
+    }
+
+    .bind-source-row:last-child {
+      border-bottom: none;
+    }
+
+    .bind-source-name {
+      flex: 1 1 140px;
+      font-size: 0.8rem;
+    }
+
+    .bind-source-select {
+      width: auto;
+      padding: 0.3rem 0.5rem;
+      font-size: 0.72rem;
+    }
+
+    .node-pick-list {
+      max-height: 340px;
+      overflow: auto;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 0.25rem 0.5rem;
+    }
+
+    .node-pick-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.3rem 0;
+      font-size: 0.75rem;
+      font-family: var(--font-code);
+    }
+
+    .node-pick-row span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
   </style>
 </head>
 <body>
@@ -1413,6 +1561,20 @@ export function renderAdminPanel({ adminPath, converterBackendsJson }) {
         <span>添加订阅</span>
       </button>
     </div>
+
+    <section class="source-panel">
+      <div class="source-header">
+        <div>
+          <div class="source-title">${SVG_ICONS.download} 导入订阅源</div>
+          <div class="source-sub">聚合外部订阅链接，抓取节点并缓存，按间隔自动同步到下方订阅</div>
+        </div>
+        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+          <button class="btn btn-sm" onclick="refreshAllSources()">${SVG_ICONS.refresh} 刷新到期源</button>
+          <button class="btn btn-sm btn-primary" onclick="showSourceModal()">${SVG_ICONS.plus} 添加订阅源</button>
+        </div>
+      </div>
+      <div id="sourceList" class="source-grid"></div>
+    </section>
 
     <div id="subscriptionList"></div>
   </div>
@@ -1602,6 +1764,102 @@ Base64编码格式
     </div>
   </div>
 
+  <!-- 订阅源编辑模态框 -->
+  <div class="modal-overlay" id="sourceModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">${SVG_ICONS.download} <span id="sourceModalTitle">添加订阅源</span></h3>
+        <button class="modal-close" onclick="hideModal('sourceModal')">${SVG_ICONS.x}</button>
+      </div>
+      <div class="modal-body">
+        <form id="sourceForm" onsubmit="return false;">
+          <input type="hidden" name="sourceId">
+          <div class="form-group">
+            <label class="form-label">名称 <span class="required">*</span></label>
+            <input type="text" class="form-input" name="name" required placeholder="例如: 机场 A">
+          </div>
+          <div class="form-group">
+            <label class="form-label">订阅链接 <span class="required">*</span></label>
+            <input type="text" class="form-input" name="url" required placeholder="https://example.com/api/v1/client/subscribe?token=...">
+            <div class="form-hint">支持 Clash / Sing-Box / Surge 配置、Base64 订阅与节点链接列表</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">User-Agent（可选）</label>
+            <input type="text" class="form-input" name="userAgent" placeholder="clash.meta/1.19.0">
+          </div>
+          <div class="form-group">
+            <label class="form-label">自动更新间隔（分钟）</label>
+            <input type="number" class="form-input" name="refreshInterval" min="0" step="5" placeholder="360，0 表示仅手动">
+            <div class="form-hint">Cloudflare 每 15 分钟检查一次；Node 自建默认每 5 分钟检查一次</div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="hideModal('sourceModal')">取消</button>
+        <button class="btn btn-primary" onclick="saveSource()">保存并拉取</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 订阅源节点缓存 -->
+  <div class="modal-overlay" id="sourceNodesModal">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3 class="modal-title">${SVG_ICONS.list} <span id="sourceNodesTitle">订阅源节点</span></h3>
+        <button class="modal-close" onclick="hideModal('sourceNodesModal')">${SVG_ICONS.x}</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-hint" id="sourceNodesMeta"></div>
+        <div class="node-pick-list" id="sourceNodesList"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="hideModal('sourceNodesModal')">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 订阅绑定订阅源 -->
+  <div class="modal-overlay" id="bindSourcesModal">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3 class="modal-title">${SVG_ICONS.tasks} 订阅源绑定</h3>
+        <button class="modal-close" onclick="hideModal('bindSourcesModal')">${SVG_ICONS.x}</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-hint" style="margin-bottom: 0.75rem;">
+          勾选要聚合的订阅源。保存后立即导入节点，之后订阅源更新会按已启用的节点自动同步；“指定节点”可只导入部分节点。
+        </div>
+        <div id="bindSourceList"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="hideModal('bindSourcesModal')">取消</button>
+        <button class="btn btn-primary" onclick="saveSourceBinding()">保存绑定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 订阅源节点选择 -->
+  <div class="modal-overlay" id="sourcePickerModal">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3 class="modal-title">${SVG_ICONS.filter} <span id="sourcePickerTitle">选择节点</span></h3>
+        <button class="modal-close" onclick="cancelSourcePicker()">${SVG_ICONS.x}</button>
+      </div>
+      <div class="modal-body">
+        <div style="display: flex; gap: 0.5rem; margin-bottom: 0.75rem;">
+          <button class="btn btn-sm" onclick="setPickerSelection(true)">全选</button>
+          <button class="btn btn-sm" onclick="setPickerSelection(false)">清空</button>
+          <span class="form-hint" id="sourcePickerCount" style="margin-left: auto;"></span>
+        </div>
+        <div class="node-pick-list" id="sourcePickerList"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="cancelSourcePicker()">取消</button>
+        <button class="btn btn-primary" onclick="confirmSourcePicker()">确定</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast容器 -->
   <div class="toast-container" id="toastContainer"></div>
 
@@ -1654,6 +1912,12 @@ Base64编码格式
     let subscriptionsData = [];
     let currentQRCodeUrl = '';
     let isCompactMode = localStorage.getItem('compactMode') === 'true';
+
+    // 订阅源（导入的其它订阅）
+    let sourcesData = [];
+    let bindingState = { path: null, modes: {}, selections: {} };
+    let pickerState = { sourceId: null, nodes: [], selected: new Set() };
+    const sourceNodeCache = {};
 
     // 初始化后端选择器
     function initConverterSelect() {
@@ -2229,9 +2493,7 @@ Base64编码格式
         
         subscriptionsData = result.data || [];
         // 更新顶部统计
-const totalNodes = subscriptionsData.reduce((sum, sub) => sum + (sub.nodeCount || 0), 0);
-document.getElementById('globalStats').textContent = 
-  '[ ' + subscriptionsData.length + ' 个订阅 / ' + totalNodes + ' 个节点 ]';
+        updateGlobalStats();
 
         const listElement = document.getElementById('subscriptionList');
         
@@ -2350,6 +2612,10 @@ document.getElementById('globalStats').textContent =
 
                     <button class="btn btn-primary" onclick="toggleNodeList('\${sub.path}')">
                       \${SVG_ICONS.list} 节点列表
+                    </button>
+                    <button class="btn" onclick="showBindSourcesModal('\${sub.path}')" title="聚合导入的订阅源节点">
+                      \${SVG_ICONS.download} 订阅源
+                      \${sub.sourceCount ? '<span class="source-badge">' + sub.sourceCount + '</span>' : ''}
                     </button>
                   </div>
                   <div class="subscription-actions-row">
@@ -2550,6 +2816,9 @@ document.getElementById('globalStats').textContent =
           const escapedLink = node.original_link.replace(/&/g, '&amp;').replace(/'/g, "\\'").replace(/"/g, '\\"');
           const nodeType = getNodeType(node.original_link);
           const nodeTypeLabel = getNodeTypeLabel(nodeType);
+          const sourceBadge = node.source_name
+            ? '<span class="source-badge" title="来自订阅源">' + escapeHtml(node.source_name) + '</span>'
+            : '';
           
           return \`
             <tr class="node-row \${!isEnabled ? 'disabled' : ''}" data-id="\${node.id}" data-order="\${node.node_order}" data-type="\${nodeType}">
@@ -2560,6 +2829,7 @@ document.getElementById('globalStats').textContent =
                   <div class="node-name">
                     <span class="node-type-tag node-type-\${nodeType}">\${nodeTypeLabel}</span>
                     <span class="node-name-text" title="\${node.name}">\${node.name}</span>
+                    \${sourceBadge}
                   </div>
                 </div>
               </td>
@@ -3055,11 +3325,382 @@ document.getElementById('globalStats').textContent =
       }
     }
 
+    function escapeHtml(value) {
+      return String(value === undefined || value === null ? '' : value).replace(/[&<>"']/g, function(ch) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+      });
+    }
+
+    async function sourceApi(method, path, body) {
+      const response = await fetch('/' + adminPath + path, {
+        method: method,
+        headers: body ? { 'Content-Type': 'application/json' } : undefined,
+        body: body ? JSON.stringify(body) : undefined
+      });
+      let result = {};
+      try {
+        result = await response.json();
+      } catch (e) {
+        // Keep the HTTP status as the error message when the body is not JSON.
+      }
+      if (!response.ok || result.success === false) {
+        throw new Error(result.message || ('HTTP ' + response.status));
+      }
+      return result;
+    }
+
+    function updateGlobalStats() {
+      const el = document.getElementById('globalStats');
+      if (!el) return;
+      const totalNodes = subscriptionsData.reduce(function(sum, sub) {
+        return sum + (sub.nodeCount || 0);
+      }, 0);
+      el.textContent = '[ ' + subscriptionsData.length + ' 个订阅 / ' + totalNodes + ' 个节点 / ' +
+        sourcesData.length + ' 个订阅源 ]';
+    }
+
+    async function loadSources() {
+      const container = document.getElementById('sourceList');
+      if (!container) return;
+      try {
+        const result = await sourceApi('GET', '/api/sources');
+        sourcesData = result.data || [];
+        renderSources();
+        updateGlobalStats();
+      } catch (error) {
+        container.innerHTML = '<div class="empty-state" style="color: var(--danger);">' +
+          SVG_ICONS.alertCircle + ' 订阅源加载失败: ' + escapeHtml(error.message) + '</div>';
+      }
+    }
+
+    function renderSources() {
+      const container = document.getElementById('sourceList');
+      if (!container) return;
+      if (sourcesData.length === 0) {
+        container.innerHTML = '<div class="empty-state empty-state-large" style="grid-column: 1 / -1;">' +
+          SVG_ICONS.package +
+          '<h3>还没有导入订阅源</h3>' +
+          '<p>添加一个外部订阅链接，抓取节点后即可聚合分发</p>' +
+          '<button class="btn btn-primary" onclick="showSourceModal()">' + SVG_ICONS.plus + ' 添加订阅源</button>' +
+          '</div>';
+        return;
+      }
+
+      container.innerHTML = sourcesData.map(function(source) {
+        const updatedText = source.last_fetched_at ? formatRelativeTime(source.last_fetched_at) : '从未更新';
+        const intervalText = source.refresh_interval_minutes > 0 ? source.refresh_interval_minutes + ' 分钟' : '仅手动';
+        const boundText = source.subscription_paths.length > 0
+          ? source.subscription_paths.length + ' 个订阅在用'
+          : '未绑定订阅';
+        const errorHtml = source.last_error
+          ? '<span class="source-status-error" title="' + escapeHtml(source.last_error) + '">' + SVG_ICONS.alertCircle + ' 上次失败</span>'
+          : '<span style="color: var(--success);">' + SVG_ICONS.check + ' 正常</span>';
+        return '<div class="source-card">' +
+          '<div class="source-card-head">' +
+            '<div style="min-width: 0;">' +
+              '<div class="source-name">' + escapeHtml(source.name) + '</div>' +
+              '<div class="source-url" title="' + escapeHtml(source.url) + '">' + escapeHtml(source.url) + '</div>' +
+            '</div>' +
+            '<span class="source-badge">' + source.node_count + ' 节点</span>' +
+          '</div>' +
+          '<div class="source-meta">' +
+            '<span>' + SVG_ICONS.clock + ' ' + updatedText + '</span>' +
+            '<span>' + SVG_ICONS.refresh + ' ' + intervalText + '</span>' +
+            '<span>' + SVG_ICONS.list + ' ' + boundText + '</span>' +
+            errorHtml +
+          '</div>' +
+          '<div class="source-actions">' +
+            '<button class="btn btn-sm" onclick="refreshSourceNow(' + source.id + ')">' + SVG_ICONS.refresh + ' 刷新</button>' +
+            '<button class="btn btn-sm" onclick="showSourceNodes(' + source.id + ')">' + SVG_ICONS.list + ' 节点</button>' +
+            '<button class="btn btn-sm" onclick="showSourceModal(' + source.id + ')">' + SVG_ICONS.edit + ' 编辑</button>' +
+            '<button class="btn btn-sm btn-danger" onclick="deleteSourceNow(' + source.id + ')">' + SVG_ICONS.trash + '</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function showSourceModal(sourceId) {
+      const form = document.getElementById('sourceForm');
+      const source = sourcesData.find(function(item) { return item.id === sourceId; });
+      form.reset();
+      form.querySelector('[name="sourceId"]').value = source ? source.id : '';
+      form.querySelector('[name="name"]').value = source ? source.name : '';
+      form.querySelector('[name="url"]').value = source ? source.url : '';
+      form.querySelector('[name="userAgent"]').value = source ? (source.user_agent || '') : '';
+      form.querySelector('[name="refreshInterval"]').value = source ? source.refresh_interval_minutes : 360;
+      document.getElementById('sourceModalTitle').textContent = source ? '编辑订阅源' : '添加订阅源';
+      showModal('sourceModal');
+    }
+
+    async function saveSource() {
+      const form = document.getElementById('sourceForm');
+      const sourceId = form.querySelector('[name="sourceId"]').value;
+      const payload = {
+        name: form.querySelector('[name="name"]').value.trim(),
+        url: form.querySelector('[name="url"]').value.trim(),
+        user_agent: form.querySelector('[name="userAgent"]').value.trim(),
+        refresh_interval_minutes: Number(form.querySelector('[name="refreshInterval"]').value || 0)
+      };
+      if (!payload.name || !payload.url) {
+        showToast('请填写名称与订阅链接', 'warning');
+        return;
+      }
+      try {
+        showToast('正在拉取订阅，请稍候...', 'info');
+        if (sourceId) {
+          await sourceApi('PUT', '/api/sources/' + sourceId, payload);
+        } else {
+          await sourceApi('POST', '/api/sources', payload);
+        }
+        hideModal('sourceModal');
+        await loadSources();
+        await loadSubscriptions();
+        showToast('订阅源已保存', 'success');
+      } catch (error) {
+        showToast('保存失败: ' + error.message, 'danger');
+      }
+    }
+
+    async function refreshSourceNow(sourceId) {
+      try {
+        showToast('正在刷新订阅源...', 'info');
+        await sourceApi('POST', '/api/sources/' + sourceId + '/refresh');
+        // Node names may change, so redraw everything that shows nodes.
+        delete sourceNodeCache[sourceId];
+        await loadSources();
+        await loadSubscriptions();
+        showToast('订阅源已刷新，绑定订阅已同步', 'success');
+      } catch (error) {
+        await loadSources();
+        showToast('刷新失败: ' + error.message, 'danger');
+      }
+    }
+
+    async function refreshAllSources() {
+      try {
+        showToast('正在刷新到期的订阅源...', 'info');
+        const result = await sourceApi('POST', '/api/sources/refresh-all');
+        Object.keys(sourceNodeCache).forEach(function(key) { delete sourceNodeCache[key]; });
+        await loadSources();
+        await loadSubscriptions();
+        const count = (result.data && result.data.results) ? result.data.results.length : 0;
+        showToast('已处理 ' + count + ' 个到期订阅源', 'success');
+      } catch (error) {
+        showToast('刷新失败: ' + error.message, 'danger');
+      }
+    }
+
+    async function deleteSourceNow(sourceId) {
+      const source = sourcesData.find(function(item) { return item.id === sourceId; });
+      if (!source) return;
+      if (!confirm('删除订阅源「' + source.name + '」？已导入到订阅的节点也会被移除。')) return;
+      try {
+        await sourceApi('DELETE', '/api/sources/' + sourceId);
+        delete sourceNodeCache[sourceId];
+        await loadSources();
+        await loadSubscriptions();
+        showToast('订阅源已删除', 'success');
+      } catch (error) {
+        showToast('删除失败: ' + error.message, 'danger');
+      }
+    }
+
+    async function showSourceNodes(sourceId) {
+      const source = sourcesData.find(function(item) { return item.id === sourceId; });
+      try {
+        const result = await sourceApi('GET', '/api/sources/' + sourceId + '/nodes');
+        const nodes = result.data || [];
+        sourceNodeCache[sourceId] = nodes;
+        document.getElementById('sourceNodesTitle').textContent = (source ? source.name : '订阅源') + ' 缓存节点';
+        document.getElementById('sourceNodesMeta').textContent = '共 ' + nodes.length + ' 个节点，缓存更新于 ' +
+          (source && source.last_fetched_at ? formatRelativeTime(source.last_fetched_at) : '未知');
+        document.getElementById('sourceNodesList').innerHTML = nodes.length === 0
+          ? '<div class="empty-state">暂无缓存节点，先刷新订阅源</div>'
+          : nodes.map(function(node) {
+              const type = getNodeType(node.original_link);
+              return '<div class="node-pick-row"><span class="node-type-tag node-type-' + type + '">' +
+                getNodeTypeLabel(type) + '</span><span title="' + escapeHtml(node.name) + '">' +
+                escapeHtml(node.name) + '</span></div>';
+            }).join('');
+        showModal('sourceNodesModal');
+      } catch (error) {
+        showToast('加载节点失败: ' + error.message, 'danger');
+      }
+    }
+
+    async function showBindSourcesModal(subscriptionPath) {
+      try {
+        if (sourcesData.length === 0) await loadSources();
+        const result = await sourceApi('GET', '/api/subscriptions/' + subscriptionPath + '/sources');
+        const binding = result.data || { source_ids: [], selections: {} };
+        bindingState = { path: subscriptionPath, modes: {}, selections: {} };
+        (binding.source_ids || []).forEach(function(id) {
+          const selection = binding.selections ? binding.selections[id] : null;
+          bindingState.modes[id] = Array.isArray(selection) ? 'part' : 'all';
+          bindingState.selections[id] = Array.isArray(selection) ? selection.slice() : null;
+        });
+        renderBindSources();
+        showModal('bindSourcesModal');
+      } catch (error) {
+        showToast('加载绑定失败: ' + error.message, 'danger');
+      }
+    }
+
+    function renderBindSources() {
+      const container = document.getElementById('bindSourceList');
+      if (sourcesData.length === 0) {
+        container.innerHTML = '<div class="empty-state">还没有订阅源，请先在上方添加</div>';
+        return;
+      }
+      container.innerHTML = sourcesData.map(function(source) {
+        const bound = Object.prototype.hasOwnProperty.call(bindingState.modes, source.id);
+        const mode = bindingState.modes[source.id] || 'all';
+        const selection = bindingState.selections[source.id];
+        const count = Array.isArray(selection) ? selection.length : source.node_count;
+        return '<div class="bind-source-row" data-source-id="' + source.id + '">' +
+          '<label class="bind-source-name" style="display: flex; align-items: center; gap: 0.5rem;">' +
+            '<input type="checkbox" ' + (bound ? 'checked' : '') + ' onchange="toggleBindSource(' + source.id + ', this.checked)">' +
+            '<span>' + escapeHtml(source.name) + '</span>' +
+            '<span class="source-badge">' + source.node_count + ' 节点</span>' +
+          '</label>' +
+          '<select class="form-select bind-source-select" ' + (bound ? '' : 'disabled') +
+            ' onchange="changeBindMode(' + source.id + ', this.value)">' +
+            '<option value="all" ' + (mode === 'all' ? 'selected' : '') + '>全部节点</option>' +
+            '<option value="part" ' + (mode === 'part' ? 'selected' : '') + '>指定节点</option>' +
+          '</select>' +
+          '<button class="btn btn-sm" ' + (bound ? '' : 'disabled') + ' onclick="openSourcePicker(' + source.id + ')">' +
+            SVG_ICONS.filter + ' 选择</button>' +
+          '<span class="form-hint">' + (bound ? '将导入 ' + count + ' 个' : '未绑定') + '</span>' +
+        '</div>';
+      }).join('');
+    }
+
+    function toggleBindSource(sourceId, checked) {
+      if (checked) {
+        bindingState.modes[sourceId] = 'all';
+        bindingState.selections[sourceId] = null;
+      } else {
+        delete bindingState.modes[sourceId];
+        delete bindingState.selections[sourceId];
+      }
+      renderBindSources();
+    }
+
+    function changeBindMode(sourceId, mode) {
+      if (mode === 'part') {
+        openSourcePicker(sourceId);
+        return;
+      }
+      bindingState.modes[sourceId] = 'all';
+      bindingState.selections[sourceId] = null;
+      renderBindSources();
+    }
+
+    async function openSourcePicker(sourceId) {
+      const source = sourcesData.find(function(item) { return item.id === sourceId; });
+      try {
+        let nodes = sourceNodeCache[sourceId];
+        if (!nodes) {
+          const result = await sourceApi('GET', '/api/sources/' + sourceId + '/nodes');
+          nodes = result.data || [];
+          sourceNodeCache[sourceId] = nodes;
+        }
+        const selection = bindingState.selections[sourceId];
+        pickerState = {
+          sourceId: sourceId,
+          nodes: nodes,
+          selected: new Set(Array.isArray(selection) ? selection : nodes.map(function(node) { return node.original_link; }))
+        };
+        document.getElementById('sourcePickerTitle').textContent = '选择节点 - ' + (source ? source.name : '');
+        renderPickerNodes();
+        showModal('sourcePickerModal');
+      } catch (error) {
+        showToast('加载节点失败: ' + error.message, 'danger');
+      }
+    }
+
+    function renderPickerNodes() {
+      const list = document.getElementById('sourcePickerList');
+      if (pickerState.nodes.length === 0) {
+        list.innerHTML = '<div class="empty-state">该订阅源还没有缓存节点</div>';
+        updatePickerCount();
+        return;
+      }
+      list.innerHTML = pickerState.nodes.map(function(node) {
+        const checked = pickerState.selected.has(node.original_link) ? 'checked' : '';
+        const type = getNodeType(node.original_link);
+        return '<label class="node-pick-row">' +
+          '<input type="checkbox" value="' + node.id + '" ' + checked + ' onchange="togglePickerNode(this)">' +
+          '<span class="node-type-tag node-type-' + type + '">' + getNodeTypeLabel(type) + '</span>' +
+          '<span title="' + escapeHtml(node.name) + '">' + escapeHtml(node.name) + '</span>' +
+        '</label>';
+      }).join('');
+      updatePickerCount();
+    }
+
+    function togglePickerNode(checkbox) {
+      const nodeId = Number(checkbox.value);
+      const node = pickerState.nodes.find(function(item) { return item.id === nodeId; });
+      if (!node) return;
+      if (checkbox.checked) {
+        pickerState.selected.add(node.original_link);
+      } else {
+        pickerState.selected.delete(node.original_link);
+      }
+      updatePickerCount();
+    }
+
+    function setPickerSelection(all) {
+      pickerState.selected = all
+        ? new Set(pickerState.nodes.map(function(node) { return node.original_link; }))
+        : new Set();
+      renderPickerNodes();
+    }
+
+    function updatePickerCount() {
+      const el = document.getElementById('sourcePickerCount');
+      if (el) el.textContent = '已选 ' + pickerState.selected.size + ' / ' + pickerState.nodes.length;
+    }
+
+    function confirmSourcePicker() {
+      const sourceId = pickerState.sourceId;
+      bindingState.modes[sourceId] = 'part';
+      bindingState.selections[sourceId] = Array.from(pickerState.selected);
+      hideModal('sourcePickerModal');
+      renderBindSources();
+    }
+
+    function cancelSourcePicker() {
+      hideModal('sourcePickerModal');
+      // Discard the half-changed select state so the row matches saved state.
+      renderBindSources();
+    }
+
+    async function saveSourceBinding() {
+      const sourceIds = Object.keys(bindingState.modes).map(Number);
+      const selections = {};
+      sourceIds.forEach(function(id) {
+        selections[id] = bindingState.modes[id] === 'part'
+          ? (bindingState.selections[id] || [])
+          : null;
+      });
+      try {
+        await sourceApi('PUT', '/api/subscriptions/' + bindingState.path + '/sources', { sourceIds: sourceIds, selections: selections });
+        hideModal('bindSourcesModal');
+        await loadSubscriptions();
+        await loadSources();
+        showToast('订阅源绑定已更新', 'success');
+      } catch (error) {
+        showToast('保存失败: ' + error.message, 'danger');
+      }
+    }
+
     // 页面加载完成后初始化
     window.addEventListener('load', function() {
       initTheme();
       initLayout();
       initConverterSelect();
+      loadSources();
       loadSubscriptions();
     });
   </script>

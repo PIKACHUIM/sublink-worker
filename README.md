@@ -72,8 +72,28 @@ The same Worker now hosts the Sub-Hub management panel and its storage, so one d
 
 - Admin credentials come from the `ADMIN_USERNAME` / `ADMIN_PASSWORD` secrets. Set them with `npx wrangler secret put ADMIN_USERNAME` (secrets survive deployments, unlike plain vars).
 - The panel path defaults to `/admin`; set the `ADMIN_PATH` variable only if you need a different prefix.
+- Login sessions are signed cookies (`SESSION_SECRET`, falling back to `ADMIN_PASSWORD`), so a fresh login does not depend on KV cross-colo consistency. Cookies are only marked `Secure` on HTTPS, which keeps Docker/Node deployments on plain HTTP working.
 - Subscription data lives in KV under `subhub:v1:db`; `scripts/migrate-d1-to-kv.mjs` produces that key from a D1 database.
 - Subscription paths must match `^[a-z0-9-]{5,50}$` and may not use `admin`, `clash`, `surge`, `singbox`, `xray`, `resolve`, `config`, `shorten-v2`, `favicon.ico`, `s`, `b`, `c`, `x` — those stay reserved for existing routes.
+
+### Imported subscription sources
+
+The panel can aggregate external subscriptions (Clash, Sing-Box, Surge, Base64 or plain URI lists) and re-publish the cached nodes through the managed subscription paths.
+
+| Path | Purpose |
+| --- | --- |
+| `/admin/api/sources` | List / create sources |
+| `/admin/api/sources/refresh-all` | Refresh every source whose interval is due |
+| `/admin/api/sources/:id` | Update / delete a source |
+| `/admin/api/sources/:id/refresh` | Fetch, cache and sync now |
+| `/admin/api/sources/:id/nodes` | Cached nodes for the source |
+| `/admin/api/subscriptions/:path/sources` | Bind sources and per-source node selection |
+
+- Fetched proxies are converted back to share links, so imported nodes run through the same builders and output formats as manually added nodes.
+- Scheduled refresh: Cloudflare uses `[triggers] crons` in `wrangler.toml` (every 15 minutes). Node/Docker starts an interval timer on boot (`SOURCE_CRON_TICK_SECONDS`, default `300`; disable with `DISABLE_SOURCE_CRON=true`). Vercel/EdgeOne/ESA have no built-in scheduler for this, so call `POST /admin/api/sources/refresh-all` from an external cron.
+- Bindings sync automatically: node enable/disable state is preserved, hand-edited nodes detach from their source, and deleted imported nodes are not resurrected by the next refresh.
+- GitHub Actions deployments: add `ADMIN_USERNAME` / `ADMIN_PASSWORD` (and optionally `SESSION_SECRET`) as repository secrets. The deploy workflow pushes them to Worker secrets; without them `/admin` login returns “未配置管理员账号”.
+- Self-hosted Node/Docker/Vercel deployments should set `ADMIN_USERNAME` / `ADMIN_PASSWORD` as environment variables.
 
 ## Edge Platforms
 

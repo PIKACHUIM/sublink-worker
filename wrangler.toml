@@ -11,4 +11,8 @@ kv_namespaces = [
 [assets]
 directory = "./public"
 
+# Refreshes imported subscription sources and re-syncs bound subscriptions.
+[triggers]
+crons = ["*/15 * * * *"]
+
 # The panel path defaults to /admin; ADMIN_USERNAME and ADMIN_PASSWORD are Worker secrets.

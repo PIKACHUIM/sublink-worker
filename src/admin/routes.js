@@ -8,8 +8,10 @@ import { applyAdminTheme } from './theme.js';
 import {
     SubhubAdminStore,
     normalizeNodeInput,
+    normalizeSourceUrl,
     validateSubscriptionPath
 } from './subhubStore.js';
+import { refreshDueSources, refreshSource } from '../services/subscriptionSourceService.js';
 
 const DEFAULT_USER_AGENT = 'curl/7.74.0';
 const SUBSCRIPTION_FORMATS = new Set(['surge', 'v2ray', 'clash', 'singbox', 'xray']);
@@ -129,7 +131,7 @@ export function createSubhubHandler(runtime) {
         const pathname = new URL(request.url).pathname;
         const method = request.method;
         const env = c.env || {};
-        const adminPath = env.ADMIN_PATH || 'admin';
+        const adminPath = env.ADMIN_PATH || runtime.admin?.path || 'admin';
         const adminBase = `/${adminPath}`;
         const lang = c.get('lang') || 'zh-CN';
 
@@ -141,7 +143,11 @@ export function createSubhubHandler(runtime) {
             return isAdminArea ? fail('存储未配置：未绑定 KV', 503) : null;
         }
 
-        const store = new SubhubAdminStore(runtime.kv);
+        const adminUsername = env.ADMIN_USERNAME || runtime.admin?.username;
+        const adminPassword = env.ADMIN_PASSWORD || runtime.admin?.password;
+        const store = new SubhubAdminStore(runtime.kv, {
+            sessionSecret: env.SESSION_SECRET || adminPassword || ''
+        });
 
         // /admin itself matches the subscription path shape, so admin wins.
         if (!isAdminArea && isSubscriptionArea) {
@@ -160,8 +166,10 @@ export function createSubhubHandler(runtime) {
             return buildConfigForFormat(links, format, request, runtime, lang);
         }
 
-        const adminUsername = env.ADMIN_USERNAME;
-        const adminPassword = env.ADMIN_PASSWORD;
+        // Secure cookies are dropped by browsers on plain HTTP (Docker/Node or
+        // a self-hosted IP), which made login appear to succeed and then bounce
+        // back to the login page.
+        const secureCookie = new URL(request.url).protocol === 'https:';
 
         if (pathname === `${adminBase}/login`) {
             if (method === 'GET') {
@@ -181,7 +189,7 @@ export function createSubhubHandler(runtime) {
                     {
                         headers: {
                             'Content-Type': 'application/json; charset=utf-8',
-                            'Set-Cookie': `session=${sessionId}; Path=/; HttpOnly; SameSite=Strict; Max-Age=86400; Secure`
+                            'Set-Cookie': `session=${sessionId}; Path=/; HttpOnly; SameSite=Strict; Max-Age=86400${secureCookie ? '; Secure' : ''}`
                         }
                     }
                 );
@@ -195,7 +203,7 @@ export function createSubhubHandler(runtime) {
                 status: 302,
                 headers: {
                     Location: `${adminBase}/login`,
-                    'Set-Cookie': 'session=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0; Secure'
+                    'Set-Cookie': `session=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0${secureCookie ? '; Secure' : ''}`
                 }
             });
         }
@@ -234,6 +242,7 @@ export function createSubhubHandler(runtime) {
 }
 
 async function handleAdminApi({ store, segments, method, request }) {
+    if (segments[0] === 'sources') return handleSourcesApi({ store, segments, method, request });
     if (segments[0] !== 'subscriptions') return fail('Not Found', 404);
 
     // /api/subscriptions
@@ -297,6 +306,25 @@ async function handleAdminApi({ store, segments, method, request }) {
         if (method === 'DELETE') {
             await store.deleteSubscription(path);
             return json(null, '订阅已删除');
+        }
+        return fail('Method Not Allowed', 405);
+    }
+
+    // /api/subscriptions/:path/sources — aggregation bindings
+    if (segments[2] === 'sources') {
+        if (method === 'GET') {
+            const binding = await store.listSubscriptionSources(path);
+            if (!binding) return fail('订阅不存在', 404);
+            return json(binding);
+        }
+        if (method === 'PUT') {
+            const data = await readJson(request);
+            const result = await store.bindSubscriptionSources(path, {
+                sourceIds: Array.isArray(data.sourceIds) ? data.sourceIds : [],
+                selections: data.selections && typeof data.selections === 'object' ? data.selections : {}
+            });
+            if (!result.ok) return fail('订阅不存在', 404);
+            return json({ changed: result.changed }, '订阅源绑定已更新');
         }
         return fail('Method Not Allowed', 405);
     }
@@ -385,4 +413,93 @@ async function handleAdminApi({ store, segments, method, request }) {
     }
 
     return fail('Method Not Allowed', 405);
+}
+
+async function handleSourcesApi({ store, segments, method, request }) {
+    if (segments.length === 1) {
+        if (method === 'GET') {
+            return json(await store.listSourcesWithState());
+        }
+        if (method === 'POST') {
+            const data = await readJson(request);
+            const name = String(data.name || '').trim();
+            const url = normalizeSourceUrl(data.url);
+            if (!name) return fail('订阅源名称不能为空', 400);
+            if (!url) return fail('订阅链接必须是 http(s) 地址', 400);
+            const created = await store.createSource({
+                name,
+                url,
+                userAgent: data.user_agent,
+                refreshInterval: data.refresh_interval_minutes
+            });
+            const refreshed = await refreshSource(store, created.id);
+            return json(
+                { id: created.id, refresh: refreshed },
+                refreshed.ok ? `订阅源已添加，缓存 ${refreshed.count} 个节点` : `订阅源已添加，但拉取失败：${refreshed.error}`
+            );
+        }
+        return fail('Method Not Allowed', 405);
+    }
+
+    if (segments[1] === 'refresh-all') {
+        if (method !== 'POST') return fail('Method Not Allowed', 405);
+        const results = await refreshDueSources(store);
+        return json({ results }, `已刷新 ${results.length} 个订阅源`);
+    }
+
+    const sourceId = Number(segments[1]);
+    if (!Number.isInteger(sourceId)) return fail('无效的订阅源 ID', 400);
+
+    if (segments.length === 2) {
+        if (method === 'PUT') {
+            const data = await readJson(request);
+            const patch = {};
+            if (data.name !== undefined) {
+                const name = String(data.name || '').trim();
+                if (!name) return fail('订阅源名称不能为空', 400);
+                patch.name = name;
+            }
+            if (data.url !== undefined) {
+                const url = normalizeSourceUrl(data.url);
+                if (!url) return fail('订阅链接必须是 http(s) 地址', 400);
+                patch.url = url;
+            }
+            if (data.user_agent !== undefined) patch.user_agent = String(data.user_agent || '');
+            if (data.refresh_interval_minutes !== undefined) {
+                patch.refresh_interval_minutes = data.refresh_interval_minutes;
+            }
+            if (data.enabled !== undefined) patch.enabled = !!data.enabled;
+            const updated = await store.updateSource(sourceId, patch);
+            if (!updated.ok) return fail('订阅源不存在', 404);
+            // A new URL means the cached nodes are stale; pull it again.
+            if (patch.url) await refreshSource(store, sourceId);
+            return json(null, '订阅源已更新');
+        }
+        if (method === 'DELETE') {
+            const removed = await store.deleteSource(sourceId);
+            if (!removed.ok) return fail('订阅源不存在', 404);
+            return json(null, '订阅源已删除');
+        }
+        return fail('Method Not Allowed', 405);
+    }
+
+    const action = segments[2];
+    if (action === 'refresh' && method === 'POST') {
+        const result = await refreshSource(store, sourceId);
+        if (result.reason === 'missing') return fail('订阅源不存在', 404);
+        if (!result.ok) return fail(`刷新失败：${result.error}`, 502);
+        return json(result, `已更新 ${result.count} 个节点，同步变更 ${result.changed} 处`);
+    }
+    if (action === 'nodes' && method === 'GET') {
+        const nodes = await store.listSourceNodes(sourceId);
+        if (nodes === null) return fail('订阅源不存在', 404);
+        return json(nodes);
+    }
+    if (action === 'sync' && method === 'POST') {
+        const result = await store.syncSourceIntoSubscriptions(sourceId);
+        if (result.reason === 'missing') return fail('订阅源不存在', 404);
+        return json(result, `已同步，变更 ${result.changed} 处`);
+    }
+
+    return fail('Not Found', 404);
 }

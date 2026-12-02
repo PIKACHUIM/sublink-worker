@@ -84,3 +84,24 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           command: deploy
+
+      # Login fails with "未配置管理员账号" when the Worker has no secrets,
+      # even if the repository secrets exist, so push them on every deploy.
+      - name: Sync admin secrets
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          ADMIN_USERNAME: ${{ secrets.ADMIN_USERNAME }}
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+          SESSION_SECRET: ${{ secrets.SESSION_SECRET }}
+        run: |
+          if [ -z "$ADMIN_USERNAME" ] || [ -z "$ADMIN_PASSWORD" ]; then
+            echo "Repository secrets ADMIN_USERNAME / ADMIN_PASSWORD are not set; skipping worker secret sync."
+            exit 0
+          fi
+          printf '%s' "$ADMIN_USERNAME" | npx wrangler secret put ADMIN_USERNAME
+          printf '%s' "$ADMIN_PASSWORD" | npx wrangler secret put ADMIN_PASSWORD
+          if [ -n "$SESSION_SECRET" ]; then
+            printf '%s' "$SESSION_SECRET" | npx wrangler secret put SESSION_SECRET
+          fi
+
