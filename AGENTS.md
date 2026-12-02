@@ -38,7 +38,7 @@ Sublink Worker 是多平台代理订阅转换器：将各类协议（ShadowSocks
 
 - 服务层：`ShortLinkService`（短链）、`ConfigStorageService`（base config 存储，默认 30 天 TTL）
 - Node/Vercel 优先级：Redis > Upstash/Vercel KV > 内存兜底；`DISABLE_MEMORY_KV=true` 关闭兜底
-- Cloudflare 用 `wrangler.toml` 的 `SUBLINK_KV` 与 `ASSETS` binding；`SUBLINK_KV` 故意不写 `id`：wrangler 部署时沿用 Worker 上已有的同名绑定，没有则自动创建 `sublink-worker-sublink-kv`
+- Cloudflare 用 `wrangler.toml` 的 `SUBLINK_KV` 与 `ASSETS` binding；`SUBLINK_KV` 故意不写 `id`，一键部署由 wrangler 自动创建；GitHub Actions 会查找/创建 `sublinks-kvdb` 并把 id 注入本次构建的配置，避免重复部署切换数据
 
 环境变量：`REDIS_URL` / `REDIS_HOST`+`REDIS_PORT` / `REDIS_USERNAME` / `REDIS_PASSWORD` / `REDIS_TLS` / `REDIS_KEY_PREFIX`、`KV_REST_API_URL`+`KV_REST_API_TOKEN`、`CONFIG_TTL_SECONDS`、`SHORT_LINK_TTL_SECONDS`、`STATIC_DIR`、`PORT`。
 

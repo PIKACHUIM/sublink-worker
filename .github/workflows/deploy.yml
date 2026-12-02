@@ -69,10 +69,15 @@ jobs:
         run: |
           # Read the entire content of wrangler.toml
           WRANGLER_CONTENT=$(cat wrangler.toml)
-          
-          # Update the KV namespace ID
-          UPDATED_CONTENT=$(echo "$WRANGLER_CONTENT" | sed 's/id = "[^"]*"/id = "'$KV_ID'"/')
-          
+
+          # Reuse the namespace created/found above. The committed config omits
+          # `id` so one-click deploys can provision their own namespace.
+          if echo "$WRANGLER_CONTENT" | grep -q 'id = "'; then
+            UPDATED_CONTENT=$(echo "$WRANGLER_CONTENT" | sed 's/id = "[^"]*"/id = "'$KV_ID'"/')
+          else
+            UPDATED_CONTENT=$(echo "$WRANGLER_CONTENT" | sed 's/{ binding = "SUBLINK_KV" }/{ binding = "SUBLINK_KV", id = "'$KV_ID'" }/')
+          fi
+
           # Write the updated content back to wrangler.toml
           echo "$UPDATED_CONTENT" > wrangler.toml
           
