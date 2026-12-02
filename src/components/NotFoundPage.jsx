@@ -18,11 +18,7 @@ export const NotFoundPage = ({ lang, path = '/' }) => {
                 <div class="mx-auto w-full max-w-6xl px-5 py-24 md:px-8">
                     <div class="grid items-center gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-20">
                         <div class="page-rise">
-                            <p class="page-kicker">
-                                <span class="page-kicker-mark" aria-hidden="true"></span>
-                                {copy.notFoundKicker}
-                            </p>
-                            <div class="page-display page-accent mt-4 text-[clamp(5rem,16vw,9rem)] leading-none">
+                            <div class="page-display page-accent text-[clamp(5rem,16vw,9rem)] leading-none">
                                 404
                             </div>
                             <h1 class="page-display mt-4 text-2xl md:text-3xl">{copy.notFoundTitle}</h1>
